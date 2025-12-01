@@ -12,7 +12,7 @@
 
       flake = {
         overlays.default = final: prev: {
-          try = final.callPackage ./package.nix { };
+          try-c = final.callPackage ./package.nix { };
         };
 
         homeModules.default = { config, lib, pkgs, ... }:
