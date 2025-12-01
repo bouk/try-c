@@ -11,6 +11,10 @@
       systems = [ "x86_64-linux" "aarch64-linux" "x86_64-darwin" "aarch64-darwin" ];
 
       flake = {
+        overlays.default = final: prev: {
+          try = final.callPackage ./package.nix { };
+        };
+
         homeModules.default = { config, lib, pkgs, ... }:
           with lib;
           let
@@ -56,34 +60,7 @@
       };
 
       perSystem = { config, self', inputs', pkgs, system, ... }: {
-        packages.default = pkgs.stdenv.mkDerivation {
-          pname = "try";
-          version = builtins.replaceStrings ["\n"] [""] (builtins.readFile ./VERSION);
-
-          src = inputs.self;
-
-          nativeBuildInputs = with pkgs; [
-            gcc
-            gnumake
-          ];
-
-          buildPhase = ''
-            make
-          '';
-
-          installPhase = ''
-            mkdir -p $out/bin
-            cp dist/try $out/bin/
-          '';
-
-          meta = with pkgs.lib; {
-            description = "Fresh directories for every vibe - C implementation";
-            homepage = "https://github.com/tobi/try-c";
-            license = licenses.mit;
-            maintainers = [ ];
-            platforms = platforms.unix;
-          };
-        };
+        packages.default = pkgs.callPackage ./package.nix { };
 
         apps.default = {
           type = "app";
